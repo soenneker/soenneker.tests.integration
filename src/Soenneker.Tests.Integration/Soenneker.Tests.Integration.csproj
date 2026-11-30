@@ -48,7 +48,7 @@
         <PackageReference Include="Soenneker.Extensions.WebApplicationFactories" Version="11.0.420" />
         <PackageReference Include="Soenneker.TestHosts.Integration" Version="11.0.298" />
         <PackageReference Include="Soenneker.Tests.Logging" Version="11.0.174" />
-        <PackageReference Include="Soenneker.Utils.BackgroundQueue" Version="11.0.2559" />
+        <PackageReference Include="Soenneker.Utils.BackgroundQueue" Version="11.0.2562" />
     </ItemGroup>
     <ItemGroup>
     </ItemGroup>
