@@ -45,10 +45,10 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Extensions.WebApplicationFactories" Version="11.0.439" />
-        <PackageReference Include="Soenneker.TestHosts.Integration" Version="11.0.327" />
+        <PackageReference Include="Soenneker.Extensions.WebApplicationFactories" Version="11.0.440" />
+        <PackageReference Include="Soenneker.TestHosts.Integration" Version="11.0.328" />
         <PackageReference Include="Soenneker.Tests.Logging" Version="11.0.176" />
-        <PackageReference Include="Soenneker.Utils.BackgroundQueue" Version="11.0.2566" />
+        <PackageReference Include="Soenneker.Utils.BackgroundQueue" Version="11.0.2568" />
     </ItemGroup>
     <ItemGroup>
     </ItemGroup>
