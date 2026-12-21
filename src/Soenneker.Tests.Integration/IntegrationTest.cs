@@ -90,16 +90,21 @@ public abstract class IntegrationTest<TStartup> : LoggingTest, IIntegrationTest<
 
     public async ValueTask WaitOnQueueToEmpty(CancellationToken cancellationToken = default)
     {
-        Lazy<IQueueInformationUtil> queue = Volatile.Read(ref _queueInformationUtil) ??
-            LazyInitializer.EnsureInitialized(ref _queueInformationUtil, () => new Lazy<IQueueInformationUtil>(() => Resolve<IQueueInformationUtil>()));
+        Lazy<IQueueInformationUtil>? queue = Volatile.Read(ref _queueInformationUtil);
+        if (queue is null)
+        {
+            var candidate = new Lazy<IQueueInformationUtil>(() => Resolve<IQueueInformationUtil>());
+            queue = Interlocked.CompareExchange(ref _queueInformationUtil, candidate, null) ?? candidate;
+        }
 
+        IQueueInformationUtil information = queue.Value;
         const int delayMs = 500;
 
         bool isProcessing;
 
         do
         {
-            isProcessing = await queue.Value.IsProcessing(cancellationToken).NoSync();
+            isProcessing = await information.IsProcessing(cancellationToken).NoSync();
 
             if (isProcessing)
             {
