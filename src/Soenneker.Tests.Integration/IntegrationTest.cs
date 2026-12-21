@@ -24,7 +24,7 @@ public abstract class IntegrationTest<TStartup> : LoggingTest, IIntegrationTest<
     private readonly IntegrationTestHost _host;
     private Lazy<HttpClient> _lazyClient = null!;
 
-    private readonly Lazy<IQueueInformationUtil> _queueInformationUtil;
+    private Lazy<IQueueInformationUtil>? _queueInformationUtil;
 
     public WebApplicationFactory<TStartup> Factory => _host.GetFactory<TStartup>().Value;
 
@@ -49,8 +49,6 @@ public abstract class IntegrationTest<TStartup> : LoggingTest, IIntegrationTest<
         Faker = host.Faker;
 
         Instance = this;
-
-        _queueInformationUtil = new Lazy<IQueueInformationUtil>(() => Resolve<IQueueInformationUtil>(), LazyThreadSafetyMode.ExecutionAndPublication);
 
         LazyLogger = new Lazy<ILogger<LoggingTest>>(() => Resolve<ILogger<IntegrationTest<TStartup>>>(scoped: true),
             LazyThreadSafetyMode.ExecutionAndPublication);
@@ -92,13 +90,16 @@ public abstract class IntegrationTest<TStartup> : LoggingTest, IIntegrationTest<
 
     public async ValueTask WaitOnQueueToEmpty(CancellationToken cancellationToken = default)
     {
+        Lazy<IQueueInformationUtil> queue = Volatile.Read(ref _queueInformationUtil) ??
+            LazyInitializer.EnsureInitialized(ref _queueInformationUtil, () => new Lazy<IQueueInformationUtil>(() => Resolve<IQueueInformationUtil>()));
+
         const int delayMs = 500;
 
         bool isProcessing;
 
         do
         {
-            isProcessing = await _queueInformationUtil.Value.IsProcessing(cancellationToken).NoSync();
+            isProcessing = await queue.Value.IsProcessing(cancellationToken).NoSync();
 
             if (isProcessing)
             {
